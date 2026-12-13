@@ -256,7 +256,7 @@ function saveFavorite(id){if(favorites.has(id))favorites.delete(id);else favorit
 $('header [aria-label="Favorites"]').onclick=()=>{F={adv:srcList().filter(p=>favorites.has(p.id)).map(p=>({p,r:[]}))};render();$('#catalog').scrollIntoView({behavior:'smooth'})};
 function showP(id){const p=srcList().find(x=>x.id==id);if(!p)return;$('#pb').innerHTML=`<button class="x">✕</button><h3>${esc(p.title)}</h3><p class="mt">${esc(p.area)} · ${esc(p.type)} · ${p.beds==0?'Studio':esc(p.beds)+' bd'}${p.size?' · '+esc(p.size)+' m²':''}</p><div class="gal">${(p.photos||[]).map(u=>`<img alt="" src="${esc(okU(u))}">`).join('')}</div><p style="font-size:20px;color:var(--gold2)">${AED(p.price)}</p><p class="mt">${esc(p.dev||'')} · ${p.status=='offplan'?'Off-plan':'Ready'} · ${esc(p.done||'')}</p><p style="font-size:14px;line-height:1.6;margin-bottom:14px">${esc(p.desc||'')}</p><button class="gold" onclick="$('#pm').classList.remove('open');openM('em')">Arrange a Private Viewing</button> <button class="ghost" onclick="saveFavorite(\'${esc(p.id)}\')">${favorites.has(p.id)?'♥ Saved':'♡ Save'}</button>`;openM('pm')}
 function goal(i){F=i===0?{type:"Apartment"}:i===1?{type:"Villa"}:i===2?{off:true}:{pr:[10000000,Infinity]};render();$("#catalog").scrollIntoView({behavior:"smooth"})}
-function doSearch(){const tab=document.querySelector('#tabs .on').textContent,v=x=>$(x).value;
+function doSearch(){const tab=(document.querySelector('#tabs .on').dataset.mode||document.querySelector('#tabs .on').textContent),v=x=>$(x).value;
 if(tab=='Rent'){F={adv:[]};render();$('#catalog').scrollIntoView({behavior:'smooth'});return}
 const A=v('#a'),T=v('#t'),B=v('#b'),Pr=v('#p');F={};if(A!='All Areas')F.area=A;if(T!='Property Type')F.type=T;if(B!='Bedrooms')F.beds=B=='Studio'?'0':B=='4+'?'4':B;if(Pr)F.pr=Pr.split(',').map(Number);if(tab=='Off-Plan')F.off=true;render();$('#catalog').scrollIntoView({behavior:'smooth'})}
 $('#go').onclick=doSearch;
@@ -294,6 +294,35 @@ $('#al').onclick=()=>setTimeout(openAdmin,0);addEventListener('hashchange',()=>{
 if(DB)DB.collection('properties').onSnapshot(sn=>{P=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));render();if($('#ad').classList.contains('open'))alist()},()=>{});
 if(location.hash=='#admin')openAdmin()})();
 render();
+
+/* Russian interface localization, including dynamically rendered content. */
+const RU_DICT={"Buy ⌄":"Купить ⌄","Off-Plan ⌄":"Новостройки ⌄","Invest ⌄":"Инвестиции ⌄","Areas":"Районы","✦ AI Advisor":"✦ ИИ-консультант","Private Office":"Частный офис","Contact Advisor →":"Связаться с консультантом →","DUBAI REAL ESTATE INTELLIGENCE":"АНАЛИТИКА НЕДВИЖИМОСТИ ДУБАЯ","Watch the Experience":"Посмотреть презентацию","Buy":"Купить","Off-Plan":"Новостройки","Rent":"Аренда","All Areas":"Все районы","Property Type":"Тип недвижимости","Bedrooms":"Спальни","Price Range":"Диапазон цен","Apartment":"Квартира","Villa":"Вилла","Townhouse":"Таунхаус","Penthouse":"Пентхаус","Studio":"Студия","Up to AED 1M":"До 1 млн AED","AI Property Advisor":"ИИ-консультант по недвижимости","Get a personalized selection based on your goals.":"Получите персональную подборку под ваши цели.","Verified Properties":"Проверенные объекты","Checked and curated":"Проверка и отбор","Full Purchase Clarity":"Прозрачная покупка","Costs, process, and support":"Расходы, процесс и сопровождение","Market Insights":"Аналитика рынка","Data-driven decisions":"Решения на основе данных","Expert Advisors":"Экспертные консультанты","Local and international team":"Местная и международная команда","For exclusive clients":"Для особых клиентов","EXPLORE DUBAI":"ОТКРОЙТЕ ДУБАЙ","PROPERTIES":"НЕДВИЖИМОСТЬ","Featured properties":"Избранные предложения","Discover key districts, new developments and premium opportunities on the city map.":"Откройте ключевые районы, новостройки и премиальные предложения на карте города.","Explore the Map →":"Открыть карту →","Speak to an Expert":"Связаться с экспертом","Name":"Имя","Phone or email":"Телефон или email","What are you looking for?":"Что вы ищете?","Send request":"Отправить заявку","Goal: Invest":"Цель: инвестиции","Goal: Live":"Цель: проживание","Goal: Off-plan":"Цель: новостройки","Budget: any":"Бюджет: любой","Area: any":"Район: любой","Show my selection":"Показать подборку","Invest":"Инвестиции","Live":"Для жизни","New Developments":"Новостройки","Private Collection":"Частная коллекция","Build long-term value":"Долгосрочный рост капитала","Find your ideal home":"Найдите идеальный дом","Explore off-plan opportunities":"Предложения на стадии строительства","Exclusive properties in Dubai":"Эксклюзивная недвижимость Дубая","Ready":"Готовый","Off-plan":"Строится","Penthouse with Burj Khalifa views":"Пентхаус с видом на Бурдж-Халифа","Family villa with garden and pool":"Семейная вилла с садом и бассейном","Waterfront apartment, new development":"Квартира у воды в новостройке","Beachfront mansion":"Особняк на берегу моря","Arrange a Private Viewing":"Записаться на частный просмотр","♥ Saved":"♥ Сохранено","♡ Save":"♡ Сохранить","Search":"Поиск","Favorites":"Избранное","Language":"Язык","Menu":"Меню","Downtown Dubai":"Даунтаун Дубай","Dubai Marina":"Дубай Марина","Palm Jumeirah":"Пальма Джумейра","Dubai Hills":"Дубай Хиллс","Business Bay":"Бизнес-Бэй","Demo":"Демо","DEMO":"ДЕМО"};
+const originals=new WeakMap();
+function localize(){
+ const ru=document.documentElement.lang==='ru';
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let n;while(n=walker.nextNode()){
+ if(n.parentElement.closest('script,style,[data-i18n],#lm,#lb'))continue;
+ const now=n.nodeValue,prev=originals.get(n);
+ const raw=prev&&now===prev.last?prev.raw:now;
+ const trimmed=raw.trim();
+ let out=ru?(RU_DICT[trimmed]||trimmed.replace(/^(\d+) found$/,'Найдено: $1').replace(/\b(\d+) bd\b/g,'$1 сп.').replace(/\b(Studio|Apartment|Villa|Townhouse|Penthouse|Downtown Dubai|Dubai Marina|Palm Jumeirah|Dubai Hills|Business Bay|Off-plan|Ready)\b/g,m=>RU_DICT[m]||m)):trimmed;
+ if(!trimmed)continue;
+ out=raw.replace(trimmed,()=>out);
+ originals.set(n,{raw,last:out});if(now!==out)n.nodeValue=out;
+ }
+ document.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],select[aria-label]').forEach(e=>{
+ for(const a of ['placeholder','aria-label'])if(e.hasAttribute(a)){
+ const key='data-original-'+a;if(!e.hasAttribute(key))e.setAttribute(key,e.getAttribute(a));
+ const raw=e.getAttribute(key);e.setAttribute(a,ru?(RU_DICT[raw]||raw):raw);
+ }});
+}
+document.querySelectorAll('select option').forEach(o=>{if(!o.hasAttribute('value'))o.value=o.textContent});
+document.querySelectorAll('#tabs button').forEach(b=>b.dataset.mode=b.textContent);
+const observer=new MutationObserver(()=>{observer.disconnect();localize();observer.observe(document.body,{childList:true,subtree:true,characterData:true});});
+localize();observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+document.querySelector('#lm').addEventListener('click',()=>localize());
+
 </script>
 </body>
 </html>
