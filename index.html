@@ -234,7 +234,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.lg'))$('#lm').class
 try{const sv=localStorage.getItem('lang');if(sv&&sv!='en')setLang(sv,true)}catch(e){}
 
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const okU=u=>/^(\/_blob\/|https:\/\/|data:image\/)/.test(u)?u:'';
+const okU=u=>/^(\/_blob\/|\/images\/|https:\/\/|data:image\/)/.test(u)?u:'';
 const AED=n=>'AED '+Number(n).toLocaleString('en-US');const displayPrice=(p,rent=F.rent)=>rent&&p.rent?AED(p.rent)+' / month':AED(p.price);
 const U=n=>window.claude?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const AREAS=['Downtown Dubai','Dubai Marina','Palm Jumeirah','Business Bay','Dubai Hills','Creek Harbour','JVC','Dubai Harbour','Dubai Islands','JBR','MBR City','Meydan','Dubai South','Arabian Ranches','Emirates Hills','Al Barari','Jumeirah Golf Estates','Bluewaters'];
