@@ -141,7 +141,7 @@ a.wa{display:block;text-align:center;text-decoration:none;margin-top:10px}.wa[hi
 </header>
 
 <div class="hero">
-<picture><source media="(max-width:700px)" srcset="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1800&q=82"><img class="scene" alt="" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1800&q=82"></picture>
+<picture><source media="(max-width:700px)" srcset="/images/hero-mobile.webp"><img class="scene" alt="" src="/images/hero.webp"></picture>
 <div class="eyebrow">DUBAI REAL ESTATE INTELLIGENCE</div>
 <h1 data-i18n="h1">Find your place in Dubai.</h1>
 <p class="sub" data-i18n="sub">Exceptional properties. Intelligent insights. Personal guidance at every step.</p>
@@ -187,7 +187,7 @@ a.wa{display:block;text-align:center;text-decoration:none;margin-top:10px}.wa[hi
 <p>Discover key districts, new developments and premium opportunities on the city map.</p>
 <button class="ghost" onclick="window.open('https://www.google.com/maps/search/?api=1&query=Dubai','_blank','noopener,noreferrer')">Explore the Map →</button>
 </div>
-<div class="mapimg" id="mapimg"><img alt="Карта Дубая (демо-иллюстрация)" loading="lazy" src="https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=1400&q=82"></div>
+<div class="mapimg" id="mapimg"><img alt="Карта Дубая (демо-иллюстрация)" loading="lazy" src="/images/dubai-map.webp"></div>
 <div class="dl" id="dl"></div>
 </div>
 <div id="info" style="margin-top:16px"></div>
@@ -207,11 +207,11 @@ function adv(){toast('AI Property Advisor — демо: ИИ-провайдер 
 addEventListener('scroll',()=>$('#hd').classList.toggle('s',scrollY>40),{passive:true});
 $('#tabs').addEventListener('click',e=>{if(e.target.tagName!='BUTTON')return;[...$('#tabs').children].forEach(b=>b.classList.toggle('on',b==e.target))});
 $('#go').onclick=()=>{const v=['#a','#t','#b','#p'].map(s=>$(s).value).filter(x=>!/^(All Areas|Property Type|Bedrooms|Price Range)$/.test(x));toast('Демо: поиск '+(v.length?'«'+v.join(', ')+'»':'по всем объектам')+' — база объектов не подключена.')};
-const IM=['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=82', 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=82', 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=82', 'https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1200&q=82'];
+const IM=['/images/category-invest.webp', '/images/category-live.webp', '/images/category-new.webp', '/images/category-private.webp'];
 $('#experience-gallery').innerHTML=IM.map(u=>`<img alt="Concept property" src="${u}">`).join('');
 const C=[['Invest','Build long-term value','#1e3b52','#9a6a4a',IM[0]],['Live','Find your ideal home','#173528','#c58b55',IM[1]],['New Developments','Explore off-plan opportunities','#1a2c4a','#c4764f',IM[2]],['Private Collection','Exclusive properties in Dubai','#2a3350','#d9a066',IM[3]]];
 $('#cards').innerHTML=C.map(c=>`<a class="card" href="#" onclick="goal(${C.indexOf(c)});return false"><img class="bg" alt="" loading="lazy" src="${c[4]}"><div class="t"><b>${c[0]}</b><small>${c[1]}</small></div><div class="ar">→</div></a>`).join('');
-const TH=['https://images.unsplash.com/photo-1605146769289-440113cc3d00?auto=format&fit=crop&w=1200&q=82', 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=82', 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=82', 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=82'];
+const TH=['/images/property-penthouse.webp', '/images/property-villa.webp', '/images/property-waterfront.webp', '/images/property-beachfront.webp'];
 const D=[['Downtown Dubai',260,125,'Burj Khalifa, Dubai Mall, плотный городской ритм.'],['Dubai Marina',120,170,'Набережная, высотки, JBR рядом.'],['Palm Jumeirah',70,110,'Остров: виллы и branded residences на воде.'],['Dubai Hills',390,200,'Гольф и семейные кварталы, зелёный район.']];
 const PIN_POS=[[74.8,42],[21,63],[27.5,33],[80.5,67.5]];$('#mapimg').insertAdjacentHTML('beforeend',D.map((d,i)=>`<button class="pin" data-i="${i}" aria-label="${d[0]}" style="left:${PIN_POS[i][0]}%;top:${PIN_POS[i][1]}%"></button>`).join(''));
 $('#dl').innerHTML=D.map((d,i)=>`<button data-i="${i}"><img class="th" alt="" loading="lazy" src="${TH[i]}">${d[0]}<span style="margin-left:auto">→</span></button>`).join('');
