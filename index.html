@@ -239,6 +239,29 @@ const AED=n=>'AED '+Number(n).toLocaleString('en-US');const displayPrice=(p,rent
 const U=n=>window.claude?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const AREAS=['Downtown Dubai','Dubai Marina','Palm Jumeirah','Business Bay','Dubai Hills','Creek Harbour','JVC','Dubai Harbour','Dubai Islands','JBR','MBR City','Meydan','Dubai South','Arabian Ranches','Emirates Hills','Al Barari','Jumeirah Golf Estates','Bluewaters'];
 let DB=null,AS=null,US=null,P=[],F={};
+const PUBLIC_CATALOG_URL='https://unit-desk-alan.nicelion2048.chatgpt.site';
+let PUBLIC_P=[];
+const publicId=value=>{let h=2166136261;for(const ch of String(value||'')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return 'catalog_'+(h>>>0).toString(16)};
+function catalogUnitToProperty(u,index){
+ const title=String(u.title||'Property '+(index+1));
+ const area=[u.district,u.emirate].filter(Boolean).join(', ');
+ const type=String(u.type||({yearly:'Apartment',monthly:'Apartment',resale:'Apartment',offplan:'Off-plan'}[u.category]||'Apartment'));
+ const category=String(u.category||'');
+ const media=Array.isArray(u.media)?u.media.filter(x=>x&&typeof x.url==='string').map(x=>x.url):[];
+ const price=Number(u.price)||0;
+ const beds=Number(u.bedrooms)||0;
+ const size=Number(u.area)||0;
+ return {id:publicId([title,area,price,u.developer].join('|')),catalogSource:true,title,area,type,beds,price,rent:category==='monthly'?price:0,size,dev:String(u.developer||''),status:category==='offplan'?'offplan':'ready',done:u.year?String(u.year)+(u.quarter?' · Q'+u.quarter:''):'',desc:String(u.description||''),photos:media,ts:Date.now()+index};
+}
+async function loadPublicCatalog(){
+ try{
+  const response=await fetch(PUBLIC_CATALOG_URL+'/api/public-units',{cache:'no-store'});
+  if(!response.ok)throw new Error('Catalog unavailable');
+  const payload=await response.json();
+  PUBLIC_P=Array.isArray(payload.units)?payload.units.map(catalogUnitToProperty):[];
+ }catch(e){PUBLIC_P=[];}
+ render();
+}
 const LOCAL_PROPS='chiko-estate-properties-v1', LOCAL_LEADS='chiko-estate-leads-v1', LOCAL_ADMIN='chiko-estate-admin-v1';
 const readLocal=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??f}catch(e){return f}};
 const writeLocal=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
@@ -263,7 +286,7 @@ function closeM(m){if(!m)return;m.classList.remove('open');m.setAttribute('aria-
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.md.open').forEach(closeM);document.querySelectorAll('#lm.open,nav.open').forEach(x=>x.classList.remove('open'))});
 document.addEventListener('click',e=>{const m=e.target.closest?.('.md');if(!m)return;if(e.target===m||e.target.closest?.('.x')){e.preventDefault();e.stopPropagation();closeM(m)}});
 function adv(){openM('am')}
-function srcList(){return P.length?P:DEMO}
+function srcList(){const base=P.length?P:(PUBLIC_P.length?[]:DEMO);const merged=[...base,...PUBLIC_P];return merged.filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i)}
 function list(){const f=F;if(f.adv)return f.adv;return srcList().filter(p=>(!f.rent||p.rent>0)&&(!f.area||p.area==f.area)&&(!f.type||p.type==f.type)&&(f.beds===''||f.beds==null||(f.beds=='4'?p.beds>=4:p.beds==f.beds))&&(!f.pr||(p.price>=f.pr[0]&&p.price<f.pr[1]))&&(!f.off||p.status=='offplan')).map(p=>({p,r:[]}))}
 function render(){const l=list(),act=Object.keys(F).length>0;
 $('#cnote').innerHTML=(P.length?'':'<span class="demo">Демо-объекты — свои добавляются в админке.</span> ')+l.length+' found'+(act?' · <a id="rs">Сбросить фильтры</a>':'');
@@ -311,7 +334,7 @@ async function verifyRemoteAdmin(pw){try{const r=await fetch('/api/properties?ch
 $('#a_login').onclick=async()=>{const pw=$('#a_pw').value,pw2=$('#a_pw2').value,stored=localStorage.getItem(LOCAL_ADMIN),remote=await verifyRemoteAdmin(pw);if(remote===false){$('#a_msg').textContent='Неверный код доступа.';return}if(remote===true){sessionStorage.setItem('chiko-admin-token',pw);await showAdminBox();return}if(!stored){if(pw.length<4||pw!==pw2){$('#a_msg').textContent='Код должен быть не короче 4 символов и совпадать в обоих полях.';return}localStorage.setItem(LOCAL_ADMIN,hashCode(pw));await showAdminBox();return}if(hashCode(pw)!==stored){$('#a_msg').textContent='Неверный код доступа.';return}await showAdminBox()};
 async function openAdmin(){openM('ad');const stored=localStorage.getItem(LOCAL_ADMIN);if(stored){$('#a_pw2').style.display='none';$('#a_hint').textContent='Введите код доступа для управления объектами и заявками.'}else{$('#a_pw2').style.display='block';$('#a_hint').textContent='Первый вход: создайте код доступа. Он хранится только в этом браузере.'}if(DB&&AS&&US){try{if(await US.canEdit()){showAdminBox();return}}catch(e){}}$('#a_auth').style.display='block';$('#a_box').style.display='none';$('#a_msg').textContent='';$('#a_pw').value='';$('#a_pw2').value=''}
 $('#al').onclick=()=>setTimeout(openAdmin,0);addEventListener('hashchange',()=>{if(location.hash=='#admin')openAdmin()});
-(async()=>{try{DB=await U('db');AS=await U('assets');US=await U('user')}catch(e){};if(DB)DB.collection('properties').onSnapshot(sn=>{P=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));render();if($('#ad').classList.contains('open'))alist()},()=>{localLoad()});else localLoad();if(location.hash=='#admin')openAdmin()})();
+(async()=>{try{DB=await U('db');AS=await U('assets');US=await U('user')}catch(e){};if(DB)DB.collection('properties').onSnapshot(sn=>{P=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));render();if($('#ad').classList.contains('open'))alist()},()=>{localLoad()});else localLoad();loadPublicCatalog();if(location.hash=='#admin')openAdmin()})();
 render();
 
 /* Russian interface localization, including dynamically rendered content. */
